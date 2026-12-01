@@ -502,7 +502,7 @@ object Form1: TForm1
                 Left = 0
                 Height = 15
                 Top = 51
-                Width = 60
+                Width = 61
                 Caption = 'Fake-Index:'
                 ParentColor = False
               end
@@ -1113,7 +1113,7 @@ object Form1: TForm1
                 Height = 15
                 Hint = 'Version (HFE)'
                 Top = 128
-                Width = 42
+                Width = 41
                 Caption = 'Version:'
                 ParentColor = False
                 ParentShowHint = False
@@ -1387,7 +1387,7 @@ object Form1: TForm1
                 Left = 0
                 Height = 15
                 Top = 51
-                Width = 60
+                Width = 61
                 Caption = 'Fake-index:'
                 ParentColor = False
               end
@@ -1537,7 +1537,7 @@ object Form1: TForm1
                 Left = 330
                 Height = 15
                 Top = 77
-                Width = 58
+                Width = 57
                 Caption = 'TP43 Pin 2:'
                 ParentColor = False
                 ParentShowHint = False
@@ -1950,7 +1950,7 @@ object Form1: TForm1
                 Left = 0
                 Height = 15
                 Top = 51
-                Width = 66
+                Width = 67
                 Caption = 'Index marks:'
               end
               object cbConvIndexMarks: TComboBox
@@ -1974,7 +1974,7 @@ object Form1: TForm1
                 Left = 330
                 Height = 15
                 Top = 0
-                Width = 99
+                Width = 97
                 Caption = 'Trackset (--tracks):'
                 ParentColor = False
               end
@@ -2107,7 +2107,7 @@ object Form1: TForm1
                 Left = 646
                 Height = 15
                 Top = 0
-                Width = 122
+                Width = 120
                 Caption = 'Trackset (--out-tracks):'
                 ParentColor = False
               end
@@ -2491,7 +2491,7 @@ object Form1: TForm1
                 Left = 646
                 Height = 19
                 Top = 77
-                Width = 168
+                Width = 169
                 Caption = 'Do not overwrite existing file'
                 TabOrder = 10
                 OnClick = cbConvNoOverwriteClick
@@ -2543,7 +2543,7 @@ object Form1: TForm1
                 Height = 15
                 Hint = 'Version (HFE)'
                 Top = 128
-                Width = 42
+                Width = 41
                 Caption = 'Version:'
                 ParentColor = False
                 ParentShowHint = False
@@ -2631,7 +2631,7 @@ object Form1: TForm1
             Left = 16
             Height = 19
             Top = 0
-            Width = 362
+            Width = 363
             Caption = 'Backtrace the execution to get more detailed error message (--bt)'
             TabOrder = 0
             OnChange = cbSetGlobalActionsBacktraceChange
@@ -2640,7 +2640,7 @@ object Form1: TForm1
             Left = 16
             Height = 19
             Top = 24
-            Width = 243
+            Width = 244
             Caption = 'Show elapsed time after execution (--time)'
             TabOrder = 1
             OnChange = cbSetGlobalActionsTimeChange
@@ -2679,7 +2679,7 @@ object Form1: TForm1
             Left = 387
             Height = 15
             Top = 26
-            Width = 60
+            Width = 61
             Caption = 'Fake-Index:'
             ParentColor = False
             ParentFont = False
@@ -2777,7 +2777,7 @@ object Form1: TForm1
             Left = 387
             Height = 19
             Top = 52
-            Width = 245
+            Width = 246
             Caption = 'Write a high-frequency flux signal (--hfreq)'
             TabOrder = 8
             OnClick = lblToolsEraseHFreqClick
@@ -3558,7 +3558,7 @@ object Form1: TForm1
               Left = 13
               Height = 19
               Top = 56
-              Width = 41
+              Width = 40
               Caption = 'Tag:'
               Enabled = False
               TabOrder = 3

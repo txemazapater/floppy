@@ -549,7 +549,7 @@ var
 
 implementation
 uses
- unit2, unit3, unit4;
+ Unit2, Unit3, Unit4;
 
 {$R *.lfm}
 
@@ -650,7 +650,7 @@ procedure TForm1.FormShow(Sender: TObject);
 var
   gw :string;
 begin
-  sAppName := 'FluxMyFluffyFloppy ';
+  sAppName := 'floppy ';
   sAppVersion := 'v5.2.9';
   sAppDate := '2026-09-12';
   sAppVersion_ReadTmpl := 'v5.00';

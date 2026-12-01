@@ -58,7 +58,7 @@ var
   proc: TConsoleProc;
 implementation
 uses
-  unit1;
+  Unit1;
 
 {$R *.lfm}
 

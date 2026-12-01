@@ -5,7 +5,7 @@
     <PathDelim Value="\"/>
     <General>
       <SessionStorage Value="InProjectDir"/>
-      <Title Value="FluxMyFluffyFloppy"/>
+      <Title Value="floppy"/>
       <Scaled Value="True"/>
       <ResourceType Value="res"/>
       <UseXPManifest Value="True"/>
@@ -44,7 +44,7 @@
     </RequiredPackages>
     <Units>
       <Unit>
-        <Filename Value="FluxMyFluffyFloppy.lpr"/>
+        <Filename Value="floppy.lpr"/>
         <IsPartOfProject Value="True"/>
       </Unit>
       <Unit>
@@ -85,7 +85,7 @@
     <Version Value="11"/>
     <PathDelim Value="\"/>
     <Target>
-      <Filename Value="FluxMyFluffyFloppy"/>
+      <Filename Value="floppy"/>
     </Target>
     <SearchPaths>
       <IncludeFiles Value="$(ProjOutDir)"/>

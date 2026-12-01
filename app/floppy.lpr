@@ -1,4 +1,4 @@
-program FluxMyFluffyFloppy;
+program floppy;
 
 {$mode objfpc}{$H+}
 
