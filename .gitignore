@@ -1,11 +1,50 @@
-*.dcu
+# Floppy - Lazarus / Free Pascal
+# Keep project files (.lpi, .lpr), forms (.lfm), Pascal sources and resources (.res, .ico).
+**/lib/
+*.o
+*.obj
+*.ppu
+*.compiled
+*.rst
+*.or
+*.a
 *.exe
+*.dll
+*.dbg
 *.map
+
+# Lazarus IDE local sessions, caches and backups
+*.lps
+*.lps.bak
+*.lpi.bak
+*.bak
+*~
+*.tmp
+*.log
+
+# Local runtime configuration (machine-specific paths and ports)
+**/FluxMyFluffyFloppy.ini
+**/floppy.ini
+
+# Disk images / flux captures generated during testing
+*.dsk
+*.scp
+*.hfe
+*.raw
+*.img
+
+# Legacy Delphi tooling (historical files only)
+*.dcu
 *.drc
 *.identcache
 *.local
-*.dsk
 __history/
 __recovery/
 Win32/
 Win64/
+
+# IDE / OS local files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
