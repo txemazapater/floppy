@@ -68,20 +68,20 @@ end;
 
 procedure TFrmOptions.FormShow(Sender: TObject);
 begin
- cbSaveGWDevCom.Checked := INI.ReadBool('FluxMyFluffyFloppy', 'SaveBoolGWDevCom', false);
- cbSaveGWDrive.Checked := INI.ReadBool('FluxMyFluffyFloppy', 'SaveBoolGWDrive', false);
- cbCodepageCMD.Checked := INI.ReadBool('FluxMyFluffyFloppy', 'CodepageCMD', true);
- fileDiskdefs.Text := INI.ReadString('FluxMyFluffyFloppy', 'Diskdefs', '');
- folderTemplates.Directory := INI.ReadString('FluxMyFluffyFloppy', 'FolderTemplates', '');
+ cbSaveGWDevCom.Checked := INI.ReadBool(sIniSection, 'SaveBoolGWDevCom', false);
+ cbSaveGWDrive.Checked := INI.ReadBool(sIniSection, 'SaveBoolGWDrive', false);
+ cbCodepageCMD.Checked := INI.ReadBool(sIniSection, 'CodepageCMD', true);
+ fileDiskdefs.Text := INI.ReadString(sIniSection, 'Diskdefs', '');
+ folderTemplates.Directory := INI.ReadString(sIniSection, 'FolderTemplates', '');
 end;
 
 procedure TFrmOptions.OKClick(Sender: TObject);
 begin
- INI.WriteBool('FluxMyFluffyFloppy', 'SaveBoolGWDevCom', cbSaveGWDevCom.Checked);
- INI.WriteBool('FluxMyFluffyFloppy', 'SaveBoolGWDrive', cbSaveGWDrive.Checked);
- INI.WriteBool('FluxMyFluffyFloppy', 'CodepageCMD', cbCodepageCMD.Checked);
- INI.WriteString('FluxMyFluffyFloppy', 'Diskdefs', fileDiskdefs.Text);
- INI.WriteString('FluxMyFluffyFloppy', 'FolderTemplates', folderTemplates.Directory);
+ INI.WriteBool(sIniSection, 'SaveBoolGWDevCom', cbSaveGWDevCom.Checked);
+ INI.WriteBool(sIniSection, 'SaveBoolGWDrive', cbSaveGWDrive.Checked);
+ INI.WriteBool(sIniSection, 'CodepageCMD', cbCodepageCMD.Checked);
+ INI.WriteString(sIniSection, 'Diskdefs', fileDiskdefs.Text);
+ INI.WriteString(sIniSection, 'FolderTemplates', folderTemplates.Directory);
  if fileDiskdefs.Text <> '' then
   begin
    Form1.Refresh_Diskdefs_DropDown;
