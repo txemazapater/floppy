@@ -540,6 +540,7 @@ var
   Form1: TForm1;
   INI: TIniFile;
   sIniFilename, sIniSection: String;
+  sIniReadTemplateSection, sIniWriteTemplateSection: String;
   FormatSpecs_Read, FormatSpecs_ReadDiskDefs: TStringList;
   FormatSpecs_Write, FormatSpecs_WriteDiskDefs: TStringList;
   FormatSpecs_Conv, FormatSpecs_ConvDiskDefs: TStringList;
@@ -665,6 +666,8 @@ begin
   sAppPath := Dircheck(ExtractFilePath(ParamStr(0)));
   sIniFilename := ChangeFileExt(ExpandFileName(ParamStr(0)), '.ini');
   sIniSection := ChangeFileExt(ExtractFileName(ParamStr(0)), '');
+  sIniReadTemplateSection := sIniSection + '-Read-Template';
+  sIniWriteTemplateSection := sIniSection + '-Write-Template';
 
   // Migrate old settings once without modifying the original file.
   if (not FileExists(sIniFilename)) and
@@ -1818,10 +1821,10 @@ begin
     INIRead := TINIFile.Create(DirCheck(tmp) + cbReadTplName.Text + '.inir');
     try
       INIRead.DeleteKey('Settings','RPM'); // older than 2.00
-      INIRead.WriteString('FluxMyFluffyFloppy-Read-Template', 'Version', sAppVersion_ReadTmpl);
-      INIRead.WriteString('FluxMyFluffyFloppy-Read-Template', 'Name', cbReadTplName.Text);
-      //INIRead.WriteString('FluxMyFluffyFloppy-Read-Template', 'Creator', '');
-      INIRead.WriteString('FluxMyFluffyFloppy-Read-Template', 'Description', edReadTplDesc.Text);
+      INIRead.WriteString(sIniReadTemplateSection, 'Version', sAppVersion_ReadTmpl);
+      INIRead.WriteString(sIniReadTemplateSection, 'Name', cbReadTplName.Text);
+      //INIRead.WriteString(sIniReadTemplateSection, 'Creator', '');
+      INIRead.WriteString(sIniReadTemplateSection, 'Description', edReadTplDesc.Text);
       INIRead.WriteString('Settings', 'Diskdefs', cbReadTplFormatSrc.Text);
       INIRead.WriteString('Settings', 'FormatSpec', cbReadTplFormat.Text);
       INIRead.WriteString('Settings', 'Revs', cbReadTplRevs.Text);
@@ -1980,10 +1983,10 @@ begin
     IniWrite.DeleteKey('Settings','RPM'); // older than 2.00
     IniWrite.DeleteKey('Settings','Erase-Empty'); // older than 2.00
     IniWrite.DeleteKey('Settings','No-Verify'); // older than 2.00
-    IniWrite.WriteString('FluxMyFluffyFloppy-Write-Template', 'Version', '3.00');
-    IniWrite.WriteString('FluxMyFluffyFloppy-Write-Template', 'Name', cbWriteTplName.Text);
-    //IniWrite.WriteString('FluxMyFluffyFloppy-Write-Template', 'Creator', '');
-    IniWrite.WriteString('FluxMyFluffyFloppy-Write-Template', 'Description', edWriteTplDesc.Text);
+    IniWrite.WriteString(sIniWriteTemplateSection, 'Version', '3.00');
+    IniWrite.WriteString(sIniWriteTemplateSection, 'Name', cbWriteTplName.Text);
+    //IniWrite.WriteString(sIniWriteTemplateSection, 'Creator', '');
+    IniWrite.WriteString(sIniWriteTemplateSection, 'Description', edWriteTplDesc.Text);
     INIWrite.WriteString('Settings', 'Diskdefs', cbWriteTplFormatSrc.Text);
     IniWrite.WriteString('Settings', 'FormatSpec', cbWriteTplFormat.Text);
     IniWrite.WriteBool('Settings', 'EraseEmpty', cbWriteTplEraseEmpty.Checked);
@@ -2074,13 +2077,14 @@ begin
 
   iniRefreshWrite := TINIFile.Create(DirCheck(TmplFolder) + cbWriteTplName.Text + '.iniw');
   try
-    //ver := iniRefreshRead.ReadString('FluxMyFluffyFloppy-Write-Template','Version','');
-    //name := iniRefreshRead.ReadString('FluxMyFluffyFloppy-Write-Template', 'Name', '');
-    //creator := iniRefreshRead.ReadString('FluxMyFluffyFloppy-Write-Template', 'Creator', '');
+    //ver := iniRefreshRead.ReadString(sIniWriteTemplateSection,'Version','');
+    //name := iniRefreshRead.ReadString(sIniWriteTemplateSection, 'Name', '');
+    //creator := iniRefreshRead.ReadString(sIniWriteTemplateSection, 'Creator', '');
     cbWriteTplFormatSrc.Text := iniRefreshWrite.ReadString('Settings', 'DiskDefs', 'Internal');
     Refresh_WriteFormSpec;
     cbWriteTplFormat.Text := iniRefreshWrite.ReadString('Settings', 'FormatSpec', '');
-    edWriteTplDesc.Text   := iniRefreshWrite.ReadString('FluxMyFluffyFloppy-Write-Template', 'Description', '');
+    edWriteTplDesc.Text   := iniRefreshWrite.ReadString(sIniWriteTemplateSection, 'Description',
+       iniRefreshWrite.ReadString('FluxMyFluffyFloppy-Write-Template', 'Description', ''));
     cbWriteTplEraseEmpty.checked := iniRefreshWrite.ReadBool('Settings', 'EraseEmpty', false);
     cbWriteTplFakeIndex.Text:= iniRefreshWrite.ReadString('Settings', 'Fake-Index', '');
     cbWriteTplHardSec.checked := iniRefreshWrite.ReadBool('Settings', 'Hard-Sectors', false);
@@ -2155,7 +2159,8 @@ begin
 
   iniRefreshRead := TINIFile.Create(DirCheck(TmplFolder) + cbReadTplName.Text + '.inir');
   try
-    edReadTplDesc.Text := iniRefreshRead.ReadString('FluxMyFluffyFloppy-Read-Template', 'Description', '');
+    edReadTplDesc.Text := iniRefreshRead.ReadString(sIniReadTemplateSection, 'Description',
+       iniRefreshRead.ReadString('FluxMyFluffyFloppy-Read-Template', 'Description', ''));
 
     cbReadTplFormatSrc.Text        := iniRefreshRead.ReadString('Settings', 'DiskDefs', 'Internal');
     Refresh_ReadFormSpec;
@@ -3829,6 +3834,7 @@ end;
 
 procedure TForm1.FormClose(Sender: TObject; var CloseAction: TCloseAction);
 begin
+ FreeAndNil(INI);
  INI := TINIFile.Create(sIniFilename);
  INI.WriteInteger(sIniSection, 'Height', Form1.Height);
  INI.WriteInteger(sIniSection, 'Width', Form1.Width);
@@ -3852,7 +3858,7 @@ begin
  INI.WriteBool(sIniSection, 'cbSetGlobalActionsTime', cbSetGlobalActionsTime.Checked);
  INI.WriteBool(sIniSection, 'cbSetGlobalActionsShellWindow', false);
  INI.WriteBool(sIniSection, 'cbSetGlobalActionsBacktrace', cbSetGlobalActionsBacktrace.Checked);
- INI.Free;
+ FreeAndNil(INI);
 end;
 
 procedure TForm1.FormResize(Sender: TObject);
