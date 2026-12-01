@@ -77,7 +77,7 @@ end;
 
 procedure TfrmGW.FormShow(Sender: TObject);
 begin
- if INI.ReadBool('FluxMyFluffyFloppy', 'CodepageCMD', false) = true then
+ if INI.ReadBool(sIniSection, 'CodepageCMD', false) = true then
   begin
    //aLine := ConvertEncoding(aLine, 'utf8', 'cp850');
    aLine := ConvertEncoding(aLine, 'utf8', GetConsoleTextEncoding);
