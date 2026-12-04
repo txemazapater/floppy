@@ -1,9 +1,9 @@
 object Form1: TForm1
-  Left = 404
+  Left = 436
   Height = 698
-  Top = 190
+  Top = 171
   Width = 1017
-  Caption = 'FluxMyFluffyFloppy'
+  Caption = 'floppy'
   ClientHeight = 698
   ClientWidth = 1017
   Menu = MainMenu1

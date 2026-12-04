@@ -539,6 +539,8 @@ function SelectFile(title, defaultDir, Filter: String): String;
 var
   Form1: TForm1;
   INI: TIniFile;
+  sIniFilename, sIniSection: String;
+  sIniReadTemplateSection, sIniWriteTemplateSection: String;
   FormatSpecs_Read, FormatSpecs_ReadDiskDefs: TStringList;
   FormatSpecs_Write, FormatSpecs_WriteDiskDefs: TStringList;
   FormatSpecs_Conv, FormatSpecs_ConvDiskDefs: TStringList;
@@ -649,8 +651,11 @@ end;
 procedure TForm1.FormShow(Sender: TObject);
 var
   gw :string;
+  LegacyINI, NewINI: TIniFile;
+  LegacyEntries: TStringList;
+  i, EqPos: Integer;
 begin
-  sAppName := 'FluxMyFluffyFloppy ';
+  sAppName := 'floppy ';
   sAppVersion := 'v5.2.9';
   sAppDate := '2026-09-12';
   sAppVersion_ReadTmpl := 'v5.00';
@@ -659,61 +664,89 @@ begin
   Form1.Caption := sAppName + sAppVersion;
 
   sAppPath := Dircheck(ExtractFilePath(ParamStr(0)));
+  sIniFilename := ChangeFileExt(ExpandFileName(ParamStr(0)), '.ini');
+  sIniSection := ChangeFileExt(ExtractFileName(ParamStr(0)), '');
+  sIniReadTemplateSection := sIniSection + '-Read-Template';
+  sIniWriteTemplateSection := sIniSection + '-Write-Template';
+
+  // Migrate old settings once without modifying the original file.
+  if (not FileExists(sIniFilename)) and
+     FileExists(sAppPath + 'FluxMyFluffyFloppy.ini') then
+  begin
+    LegacyINI := TIniFile.Create(sAppPath + 'FluxMyFluffyFloppy.ini');
+    NewINI := TIniFile.Create(sIniFilename);
+    LegacyEntries := TStringList.Create;
+    try
+      LegacyINI.ReadSectionValues('FluxMyFluffyFloppy', LegacyEntries);
+      for i := 0 to LegacyEntries.Count - 1 do
+      begin
+        EqPos := Pos('=', LegacyEntries[i]);
+        if EqPos > 1 then
+          NewINI.WriteString(sIniSection,
+            Copy(LegacyEntries[i], 1, EqPos - 1),
+            Copy(LegacyEntries[i], EqPos + 1, MaxInt));
+      end;
+    finally
+      LegacyEntries.Free;
+      NewINI.Free;
+      LegacyINI.Free;
+    end;
+  end;
   if DirectoryExists(sAppPath + 'Diskdefs') = false then CreateDir(sAppPath + 'Diskdefs');
   if DirectoryExists(sAppPath + 'Templates') = false then CreateDir(sAppPath + 'Templates');
   if DirectoryExists(sAppPath + 'Greaseweazle') = false then CreateDir(sAppPath + 'Greaseweazle');
 
   // No INI
-  if FileExists(sAppPath + 'FluxMyFluffyFloppy.ini') = False then
+  if FileExists(sIniFilename) = False then
     try
-     INI := TINIFile.Create(sAppPath + 'FluxMyFluffyFloppy.ini');
-     INI.WriteString('FluxMyFluffyFloppy', 'Version', sAppVersion);
-     INI.WriteInteger('FluxMyFluffyFloppy', 'VersionINI', 10);
-     INI.WriteInteger('FluxMyFluffyFloppy', 'Height', 770);
-     INI.WriteInteger('FluxMyFluffyFloppy', 'Width', 935);
-     INI.WriteBool('FluxMyFluffyFloppy', 'ShowArg', true);
-     INI.WriteString('FluxMyFluffyFloppy', 'Greaseweazle', '');
-     INI.WriteBool('FluxMyFluffyFloppy', 'SaveBoolGWDevCom', false);
-     INI.WriteString('FluxMyFluffyFloppy', 'SaveGWDevice', '');
-     INI.WriteBool('FluxMyFluffyFloppy', 'SaveBoolGWDrive', false);
-     INI.WriteString('FluxMyFluffyFloppy', 'SaveGWDrive', '');
-     INI.WriteBool('FluxMyFluffyFloppy', 'CodepageCMD', true);
-     INI.WriteString('FluxMyFluffyFloppy', 'Diskdefs', sAppPath + 'Diskdefs\');
-     INI.WriteString('FluxMyFluffyFloppy', 'FolderTemplates', sAppPath + 'Templates\');
-     INI.WriteString('FluxMyFluffyFloppy', 'LastFolder_Read_Dest', AppendPathDelim(GetUserDir + 'Documents'));
-     INI.WriteString('FluxMyFluffyFloppy', 'LastFolder_Write_Source', AppendPathDelim(GetUserDir + 'Documents'));
-     INI.WriteString('FluxMyFluffyFloppy', 'LastFolder_Convert_Source', sAppPath);
-     INI.WriteString('FluxMyFluffyFloppy', 'LastFolder_Convert_Dest', sAppPath);
-     INI.WriteBool('FluxMyFluffyFloppy', 'Time', cbSetGlobalActionsTime.Checked);
-     INI.WriteBool('FluxMyFluffyFloppy', 'Backtrace', cbSetGlobalActionsBacktrace.Checked);
+     INI := TINIFile.Create(sIniFilename);
+     INI.WriteString(sIniSection, 'Version', sAppVersion);
+     INI.WriteInteger(sIniSection, 'VersionINI', 10);
+     INI.WriteInteger(sIniSection, 'Height', 770);
+     INI.WriteInteger(sIniSection, 'Width', 935);
+     INI.WriteBool(sIniSection, 'ShowArg', true);
+     INI.WriteString(sIniSection, 'Greaseweazle', '');
+     INI.WriteBool(sIniSection, 'SaveBoolGWDevCom', false);
+     INI.WriteString(sIniSection, 'SaveGWDevice', '');
+     INI.WriteBool(sIniSection, 'SaveBoolGWDrive', false);
+     INI.WriteString(sIniSection, 'SaveGWDrive', '');
+     INI.WriteBool(sIniSection, 'CodepageCMD', true);
+     INI.WriteString(sIniSection, 'Diskdefs', sAppPath + 'Diskdefs\');
+     INI.WriteString(sIniSection, 'FolderTemplates', sAppPath + 'Templates\');
+     INI.WriteString(sIniSection, 'LastFolder_Read_Dest', AppendPathDelim(GetUserDir + 'Documents'));
+     INI.WriteString(sIniSection, 'LastFolder_Write_Source', AppendPathDelim(GetUserDir + 'Documents'));
+     INI.WriteString(sIniSection, 'LastFolder_Convert_Source', sAppPath);
+     INI.WriteString(sIniSection, 'LastFolder_Convert_Dest', sAppPath);
+     INI.WriteBool(sIniSection, 'Time', cbSetGlobalActionsTime.Checked);
+     INI.WriteBool(sIniSection, 'Backtrace', cbSetGlobalActionsBacktrace.Checked);
     finally
      ; // end if
     end;
 
-  INI := TINIFile.Create(sAppPath + 'FluxMyFluffyFloppy.ini');
-  If INI.ReadInteger('FluxMyFluffyFloppy', 'VersionINI', 00) < 10 then
+  INI := TINIFile.Create(sIniFilename);
+  If INI.ReadInteger(sIniSection, 'VersionINI', 00) < 10 then
    begin
-    INI.WriteInteger('FluxMyFluffyFloppy', 'VersionINI', 10);
-    INI.WriteBool('FluxMyFluffyFloppy', 'CodepageCMD', true);
+    INI.WriteInteger(sIniSection, 'VersionINI', 10);
+    INI.WriteBool(sIniSection, 'CodepageCMD', true);
    end;
-  If INI.ReadString('FluxMyFluffyFloppy', 'Diskdefs','') = '' then INI.WriteString('FluxMyFluffyFloppy', 'Diskdefs', sAppPath + 'Diskdefs\');
-  EdGWFile.Text := INI.ReadString('FluxMyFluffyFloppy', 'Greaseweazle','');
-  mnuArguments.Checked := INI.ReadBool('FluxMyFluffyFloppy', 'ShowArg', true);
-  edReadDirDest.Directory := INI.ReadString('FluxMyFluffyFloppy', 'LastFolder_Read_Dest','');
-  edWriteFilename.InitialDir := INI.ReadString('FluxMyFluffyFloppy', 'LastFolder_Write_Source','');
-  edConvFileSource.InitialDir := INI.ReadString('FluxMyFluffyFloppy', 'LastFolder_Convert_Source','');
-  edConvDirDest.Directory := INI.ReadString('FluxMyFluffyFloppy', 'LastFolder_Convert_Dest','');
+  If INI.ReadString(sIniSection, 'Diskdefs','') = '' then INI.WriteString(sIniSection, 'Diskdefs', sAppPath + 'Diskdefs\');
+  EdGWFile.Text := INI.ReadString(sIniSection, 'Greaseweazle','');
+  mnuArguments.Checked := INI.ReadBool(sIniSection, 'ShowArg', true);
+  edReadDirDest.Directory := INI.ReadString(sIniSection, 'LastFolder_Read_Dest','');
+  edWriteFilename.InitialDir := INI.ReadString(sIniSection, 'LastFolder_Write_Source','');
+  edConvFileSource.InitialDir := INI.ReadString(sIniSection, 'LastFolder_Convert_Source','');
+  edConvDirDest.Directory := INI.ReadString(sIniSection, 'LastFolder_Convert_Dest','');
 
   // Form size height/width
-  Form1.Height := INI.ReadInteger('FluxMyFluffyFloppy', 'Height', 770);
-  Form1.Width := INI.ReadInteger('FluxMyFluffyFloppy', 'Width', 935);
+  Form1.Height := INI.ReadInteger(sIniSection, 'Height', 770);
+  Form1.Width := INI.ReadInteger(sIniSection, 'Width', 935);
   Set_View;
   // Center
   Form1.Top:=(( Screen.Height-Height)div 2);
   Form1.Left:=((Screen.Width-Width)div 2);
 
   // Where is gw.exe ?
-  gw := INI.ReadString('FluxMyFluffyFloppy', 'Greaseweazle', '');
+  gw := INI.ReadString(sIniSection, 'Greaseweazle', '');
   If gw <> '' then
     begin
      if FileExists(gw) = true then
@@ -725,7 +758,7 @@ begin
        edGWfile.Text := Selectfile('Select Greaseweazle (gw.exe)',sAppPath + 'greaseweazle\','Application|*.exe');
        if edGWfile.Text <> '' then
         begin
-         INI.WriteString('FluxMyFluffyFloppy', 'Greaseweazle', edGWfile.Text);
+         INI.WriteString(sIniSection, 'Greaseweazle', edGWfile.Text);
         end;
       end;
     end;
@@ -734,29 +767,29 @@ begin
      if FileExists(sAppPath + 'greaseweazle\gw.exe') = true then
       begin
        edGWfile.Text := sAppPath + 'greaseweazle\gw.exe';
-       INI.WriteString('FluxMyFluffyFloppy', 'Greaseweazle', sAppPath + 'greaseweazle\gw.exe');
+       INI.WriteString(sIniSection, 'Greaseweazle', sAppPath + 'greaseweazle\gw.exe');
       end;
      if FileExists(sAppPath + 'greaseweazle\gw.exe') = False then
       begin
        edGWfile.Text := Selectfile('Select Greaseweazle (gw.exe)',sAppPath + 'greaseweazle\','Application|*.exe');
        if edGWfile.Text <> '' then
         begin
-         INI.WriteString('FluxMyFluffyFloppy', 'Greaseweazle', edGWfile.Text);
+         INI.WriteString(sIniSection, 'Greaseweazle', edGWfile.Text);
         end;
       end;
     end;
 
   // Get possible Greaseweazle Device/COM ports
   Get_DeviceCOM;
-  If INI.ReadBool('FluxMyFluffyFloppy', 'SaveBoolGWDevCom', false) = true then
+  If INI.ReadBool(sIniSection, 'SaveBoolGWDevCom', false) = true then
    begin
-    cbGWDevCOM.Text := INI.ReadString('FluxMyFluffyFloppy', 'SaveGWDevice', '');
+    cbGWDevCOM.Text := INI.ReadString(sIniSection, 'SaveGWDevice', '');
    end;
-  If INI.ReadBool('FluxMyFluffyFloppy', 'SaveBoolGWDrive', false) = true then
+  If INI.ReadBool(sIniSection, 'SaveBoolGWDrive', false) = true then
    begin
-    cbGWDrive.Text := INI.ReadString('FluxMyFluffyFloppy', 'SaveGWDrive', '');
+    cbGWDrive.Text := INI.ReadString(sIniSection, 'SaveGWDrive', '');
    end;
-  cbGWHW.Text := INI.ReadString('FluxMyFluffyFloppy', 'GWHW', 'Greaseweazle');
+  cbGWHW.Text := INI.ReadString(sIniSection, 'GWHW', 'Greaseweazle');
 
   // Where are diskdefs_.cfg located?
   Refresh_Diskdefs_DropDown;
@@ -1266,8 +1299,8 @@ var
   INITmplFolder : TIniFile;
 begin
   try
-    INITmplFolder := TINIFile.Create(sAppPath + 'FluxMyFluffyFloppy.ini');
-    TmplFolder := INITmplFolder.ReadString('FluxMyFluffyFloppy', 'Diskdefs', '');
+    INITmplFolder := TINIFile.Create(sIniFilename);
+    TmplFolder := INITmplFolder.ReadString(sIniSection, 'Diskdefs', '');
     INITmplFolder.Free;
     cbReadTplFormatSrc.Items.Clear;
     cbReadTplFormatSrc.Items.Add('Internal');
@@ -1690,7 +1723,7 @@ var
   tmp : string;
   answer : Integer;
 begin
-  tmp := INI.ReadString('FluxMyFluffyFloppy', 'FolderTemplates', '');
+  tmp := INI.ReadString(sIniSection, 'FolderTemplates', '');
   if DirectoryExists(tmp) = false then
    begin
     answer := MessageDlg('In options defined templates folder does not exist!' + chr(10) + 'Cannot delete the selected template!',mtWarning, [mbOK], 0);
@@ -1775,7 +1808,7 @@ begin
    if answer = mrOk then exit;
  end;
 
- tmp := INI.ReadString('FluxMyFluffyFloppy', 'FolderTemplates', '');
+ tmp := INI.ReadString(sIniSection, 'FolderTemplates', '');
  if tmp = '' then CreateDir(sAppPath + 'Templates\');
  if DirectoryExists(tmp) = false then
   begin
@@ -1788,10 +1821,10 @@ begin
     INIRead := TINIFile.Create(DirCheck(tmp) + cbReadTplName.Text + '.inir');
     try
       INIRead.DeleteKey('Settings','RPM'); // older than 2.00
-      INIRead.WriteString('FluxMyFluffyFloppy-Read-Template', 'Version', sAppVersion_ReadTmpl);
-      INIRead.WriteString('FluxMyFluffyFloppy-Read-Template', 'Name', cbReadTplName.Text);
-      //INIRead.WriteString('FluxMyFluffyFloppy-Read-Template', 'Creator', '');
-      INIRead.WriteString('FluxMyFluffyFloppy-Read-Template', 'Description', edReadTplDesc.Text);
+      INIRead.WriteString(sIniReadTemplateSection, 'Version', sAppVersion_ReadTmpl);
+      INIRead.WriteString(sIniReadTemplateSection, 'Name', cbReadTplName.Text);
+      //INIRead.WriteString(sIniReadTemplateSection, 'Creator', '');
+      INIRead.WriteString(sIniReadTemplateSection, 'Description', edReadTplDesc.Text);
       INIRead.WriteString('Settings', 'Diskdefs', cbReadTplFormatSrc.Text);
       INIRead.WriteString('Settings', 'FormatSpec', cbReadTplFormat.Text);
       INIRead.WriteString('Settings', 'Revs', cbReadTplRevs.Text);
@@ -1875,7 +1908,7 @@ var
  tmp : string;
  answer : Integer;
 begin
-  tmp := INI.ReadString('FluxMyFluffyFloppy', 'FolderTemplates', '');
+  tmp := INI.ReadString(sIniSection, 'FolderTemplates', '');
   if DirectoryExists(tmp) = false then
    begin
     answer := MessageDlg('In options defined templates folder does not exist!' + chr(10) + 'Cannot delete the selected template!',mtWarning, [mbOK], 0);
@@ -1935,7 +1968,7 @@ begin
    if answer = mrOk then exit;
   end;
 
- tmp := INI.ReadString('FluxMyFluffyFloppy', 'FolderTemplates', '');
+ tmp := INI.ReadString(sIniSection, 'FolderTemplates', '');
  if tmp = '' then CreateDir(sAppPath + 'Templates\');
  if DirectoryExists(tmp) = false then
   begin
@@ -1950,10 +1983,10 @@ begin
     IniWrite.DeleteKey('Settings','RPM'); // older than 2.00
     IniWrite.DeleteKey('Settings','Erase-Empty'); // older than 2.00
     IniWrite.DeleteKey('Settings','No-Verify'); // older than 2.00
-    IniWrite.WriteString('FluxMyFluffyFloppy-Write-Template', 'Version', '3.00');
-    IniWrite.WriteString('FluxMyFluffyFloppy-Write-Template', 'Name', cbWriteTplName.Text);
-    //IniWrite.WriteString('FluxMyFluffyFloppy-Write-Template', 'Creator', '');
-    IniWrite.WriteString('FluxMyFluffyFloppy-Write-Template', 'Description', edWriteTplDesc.Text);
+    IniWrite.WriteString(sIniWriteTemplateSection, 'Version', '3.00');
+    IniWrite.WriteString(sIniWriteTemplateSection, 'Name', cbWriteTplName.Text);
+    //IniWrite.WriteString(sIniWriteTemplateSection, 'Creator', '');
+    IniWrite.WriteString(sIniWriteTemplateSection, 'Description', edWriteTplDesc.Text);
     INIWrite.WriteString('Settings', 'Diskdefs', cbWriteTplFormatSrc.Text);
     IniWrite.WriteString('Settings', 'FormatSpec', cbWriteTplFormat.Text);
     IniWrite.WriteBool('Settings', 'EraseEmpty', cbWriteTplEraseEmpty.Checked);
@@ -2001,8 +2034,8 @@ var
   INITmplFolder : TIniFile;
 begin
   try
-    INITmplFolder := TINIFile.Create(sAppPath + 'FluxMyFluffyFloppy.ini');
-    TmplFolder := INITmplFolder.ReadString('FluxMyFluffyFloppy', 'FolderTemplates', '');
+    INITmplFolder := TINIFile.Create(sIniFilename);
+    TmplFolder := INITmplFolder.ReadString(sIniSection, 'FolderTemplates', '');
     If TmplFolder = '' then exit;
     INITmplFolder.Free;
 
@@ -2037,20 +2070,21 @@ var
   TmplFolder: String;
 begin
   //Read-Template
-  INITmplFolder := TINIFile.Create(sAppPath + 'FluxMyFluffyFloppy.ini');
-  TmplFolder := INITmplFolder.ReadString('FluxMyFluffyFloppy', 'FolderTemplates', '');
+  INITmplFolder := TINIFile.Create(sIniFilename);
+  TmplFolder := INITmplFolder.ReadString(sIniSection, 'FolderTemplates', '');
   If TmplFolder = '' then exit;
   INITmplFolder.Free;
 
   iniRefreshWrite := TINIFile.Create(DirCheck(TmplFolder) + cbWriteTplName.Text + '.iniw');
   try
-    //ver := iniRefreshRead.ReadString('FluxMyFluffyFloppy-Write-Template','Version','');
-    //name := iniRefreshRead.ReadString('FluxMyFluffyFloppy-Write-Template', 'Name', '');
-    //creator := iniRefreshRead.ReadString('FluxMyFluffyFloppy-Write-Template', 'Creator', '');
+    //ver := iniRefreshRead.ReadString(sIniWriteTemplateSection,'Version','');
+    //name := iniRefreshRead.ReadString(sIniWriteTemplateSection, 'Name', '');
+    //creator := iniRefreshRead.ReadString(sIniWriteTemplateSection, 'Creator', '');
     cbWriteTplFormatSrc.Text := iniRefreshWrite.ReadString('Settings', 'DiskDefs', 'Internal');
     Refresh_WriteFormSpec;
     cbWriteTplFormat.Text := iniRefreshWrite.ReadString('Settings', 'FormatSpec', '');
-    edWriteTplDesc.Text   := iniRefreshWrite.ReadString('FluxMyFluffyFloppy-Write-Template', 'Description', '');
+    edWriteTplDesc.Text   := iniRefreshWrite.ReadString(sIniWriteTemplateSection, 'Description',
+       iniRefreshWrite.ReadString('FluxMyFluffyFloppy-Write-Template', 'Description', ''));
     cbWriteTplEraseEmpty.checked := iniRefreshWrite.ReadBool('Settings', 'EraseEmpty', false);
     cbWriteTplFakeIndex.Text:= iniRefreshWrite.ReadString('Settings', 'Fake-Index', '');
     cbWriteTplHardSec.checked := iniRefreshWrite.ReadBool('Settings', 'Hard-Sectors', false);
@@ -2082,8 +2116,8 @@ var
   INITmplFolder : TIniFile;
 begin
   try
-    INITmplFolder := TINIFile.Create(sAppPath + 'FluxMyFluffyFloppy.ini');
-    TmplFolder := INITmplFolder.ReadString('FluxMyFluffyFloppy', 'FolderTemplates', '');
+    INITmplFolder := TINIFile.Create(sIniFilename);
+    TmplFolder := INITmplFolder.ReadString(sIniSection, 'FolderTemplates', '');
     If TmplFolder = '' then exit;
     INITmplFolder.Free;
 
@@ -2118,14 +2152,15 @@ var
   TmplFolder : String;
 begin
   //Read-Template
-  INITmplFolder := TINIFile.Create(sAppPath + 'FluxMyFluffyFloppy.ini');
-  TmplFolder := INITmplFolder.ReadString('FluxMyFluffyFloppy', 'FolderTemplates', '');
+  INITmplFolder := TINIFile.Create(sIniFilename);
+  TmplFolder := INITmplFolder.ReadString(sIniSection, 'FolderTemplates', '');
   If TmplFolder = '' then exit;
   INITmplFolder.Free;
 
   iniRefreshRead := TINIFile.Create(DirCheck(TmplFolder) + cbReadTplName.Text + '.inir');
   try
-    edReadTplDesc.Text := iniRefreshRead.ReadString('FluxMyFluffyFloppy-Read-Template', 'Description', '');
+    edReadTplDesc.Text := iniRefreshRead.ReadString(sIniReadTemplateSection, 'Description',
+       iniRefreshRead.ReadString('FluxMyFluffyFloppy-Read-Template', 'Description', ''));
 
     cbReadTplFormatSrc.Text        := iniRefreshRead.ReadString('Settings', 'DiskDefs', 'Internal');
     Refresh_ReadFormSpec;
@@ -2339,7 +2374,7 @@ end;
 procedure TForm1.cbSrcAsDesDirChange(Sender: TObject);
 begin
  if cbSrcAsDesDir.Checked then edConvDirDest.Directory:= DirCheck(ExtractfileDir(edConvFileSource.Text));
- if cbSrcAsDesDir.Checked = false then edConvDirDest.Directory :=INI.ReadString('FluxMyFluffyFloppy', 'LastFolder_Convert_Dest','');
+ if cbSrcAsDesDir.Checked = false then edConvDirDest.Directory :=INI.ReadString(sIniSection, 'LastFolder_Convert_Dest','');
 end;
 
 procedure TForm1.cbSrcAsDesFileChange(Sender: TObject);
@@ -2786,7 +2821,7 @@ var
 begin
   FormatSpecs_ReadDiskDefs := TStringList.Create;
   FormatSpecs_ReadDiskDefs.Clear;
-  dd := DirCheck(INI.ReadString('FluxMyFluffyFloppy', 'Diskdefs', '')) + cbReadTplFormatSrc.Text + '.cfg';
+  dd := DirCheck(INI.ReadString(sIniSection, 'Diskdefs', '')) + cbReadTplFormatSrc.Text + '.cfg';
   if fileexists(dd) then
    begin
     FormatSpecs_ReadDiskDefs.Add('');
@@ -2818,7 +2853,7 @@ var
 begin
   FormatSpecs_WriteDiskDefs := TStringList.Create;
   FormatSpecs_WriteDiskDefs.Clear;
-  dd := DirCheck(INI.ReadString('FluxMyFluffyFloppy', 'Diskdefs', '')) + cbWriteTplFormatSrc.Text + '.cfg';
+  dd := DirCheck(INI.ReadString(sIniSection, 'Diskdefs', '')) + cbWriteTplFormatSrc.Text + '.cfg';
   if fileexists(dd) then
    begin
     FormatSpecs_WriteDiskDefs.Add('');
@@ -2850,7 +2885,7 @@ var
 begin
  FormatSpecs_ConvDiskDefs := TStringList.Create;
  FormatSpecs_ConvDiskDefs.Clear;
- dd := DirCheck(INI.ReadString('FluxMyFluffyFloppy', 'Diskdefs', '')) + cbConvDiskdefs.Text + '.cfg';
+ dd := DirCheck(INI.ReadString(sIniSection, 'Diskdefs', '')) + cbConvDiskdefs.Text + '.cfg';
  if fileexists(dd) then
   begin
    FormatSpecs_ConvDiskDefs.Add('');
@@ -3568,7 +3603,7 @@ procedure TForm1.edConvFileSourceAcceptFileName(Sender: TObject;
   var Value: String);
 begin
   if cbSrcAsDesDir.Checked then edConvDirDest.Directory:= DirCheck(ExtractfileDir(edConvFileSource.Text));
-  if cbSrcAsDesDir.Checked = false then edConvDirDest.Directory :=INI.ReadString('FluxMyFluffyFloppy', 'LastFolder_Convert_Dest','');
+  if cbSrcAsDesDir.Checked = false then edConvDirDest.Directory :=INI.ReadString(sIniSection, 'LastFolder_Convert_Dest','');
   if cbSrcAsDesFile.Checked then edConvFilename.text:= ExtractFileNameOnly(edConvFileSource.Text);
   if cbSrcAsDesFile.Checked = false then edConvFilename.text:= '';
   if edConvFileSource.Text <> '' then
@@ -3582,7 +3617,7 @@ end;
 procedure TForm1.edConvFileSourceChange(Sender: TObject);
 begin
  if cbSrcAsDesDir.Checked then edConvDirDest.Directory:= DirCheck(ExtractfileDir(edConvFileSource.Text));
- if cbSrcAsDesDir.Checked = false then edConvDirDest.Directory :=INI.ReadString('FluxMyFluffyFloppy', 'LastFolder_Convert_Dest','');
+ if cbSrcAsDesDir.Checked = false then edConvDirDest.Directory :=INI.ReadString(sIniSection, 'LastFolder_Convert_Dest','');
  if cbSrcAsDesFile.Checked then edConvFilename.text:= ExtractFileNameOnly(edConvFileSource.Text);
  if cbSrcAsDesFile.Checked = false then edConvFilename.text:= '';
  if edConvFileSource.Text <> '' then
@@ -3799,30 +3834,31 @@ end;
 
 procedure TForm1.FormClose(Sender: TObject; var CloseAction: TCloseAction);
 begin
- INI := TINIFile.Create(sAppPath + 'FluxMyFluffyFloppy.ini');
- INI.WriteInteger('FluxMyFluffyFloppy', 'Height', Form1.Height);
- INI.WriteInteger('FluxMyFluffyFloppy', 'Width', Form1.Width);
- INI.WriteBool('FluxMyFluffyFloppy', 'ShowArg', mnuArguments.Checked);
- INI.WriteString('FluxMyFluffyFloppy', 'Greaseweazle', EdGWFile.Text);
- If INI.ReadBool('FluxMyFluffyFloppy', 'SaveBoolGWDevCom', false) = true then
+ FreeAndNil(INI);
+ INI := TINIFile.Create(sIniFilename);
+ INI.WriteInteger(sIniSection, 'Height', Form1.Height);
+ INI.WriteInteger(sIniSection, 'Width', Form1.Width);
+ INI.WriteBool(sIniSection, 'ShowArg', mnuArguments.Checked);
+ INI.WriteString(sIniSection, 'Greaseweazle', EdGWFile.Text);
+ If INI.ReadBool(sIniSection, 'SaveBoolGWDevCom', false) = true then
   begin
-   INI.WriteString('FluxMyFluffyFloppy', 'SaveGWDevice', cbGWDevCOM.Text);
+   INI.WriteString(sIniSection, 'SaveGWDevice', cbGWDevCOM.Text);
   end
- else INI.WriteString('FluxMyFluffyFloppy', 'SaveGWDevice', '');
- If INI.ReadBool('FluxMyFluffyFloppy', 'SaveBoolGWDrive', false) = true then
+ else INI.WriteString(sIniSection, 'SaveGWDevice', '');
+ If INI.ReadBool(sIniSection, 'SaveBoolGWDrive', false) = true then
   begin
-   INI.WriteString('FluxMyFluffyFloppy', 'SaveGWDrive', cbGWDrive.Text);
+   INI.WriteString(sIniSection, 'SaveGWDrive', cbGWDrive.Text);
   end
- else INI.WriteString('FluxMyFluffyFloppy', 'SaveGWDrive', '');
- INI.WriteString('FluxMyFluffyFloppy', 'GWHW', cbGWHW.Text);
- INI.WriteString('FluxMyFluffyFloppy', 'LastFolder_Read_Dest', edReadDirDest.Directory);
- INI.WriteString('FluxMyFluffyFloppy', 'LastFolder_Write_Source',ExtractFilePath(edWriteFilename.Text));
- INI.WriteString('FluxMyFluffyFloppy', 'LastFolder_Convert_Source',ExtractFilePath(edConvFileSource.Text));
- INI.WriteString('FluxMyFluffyFloppy', 'LastFolder_Convert_Dest',edConvDirDest.Directory);
- INI.WriteBool('FluxMyFluffyFloppy', 'cbSetGlobalActionsTime', cbSetGlobalActionsTime.Checked);
- INI.WriteBool('FluxMyFluffyFloppy', 'cbSetGlobalActionsShellWindow', false);
- INI.WriteBool('FluxMyFluffyFloppy', 'cbSetGlobalActionsBacktrace', cbSetGlobalActionsBacktrace.Checked);
- INI.Free;
+ else INI.WriteString(sIniSection, 'SaveGWDrive', '');
+ INI.WriteString(sIniSection, 'GWHW', cbGWHW.Text);
+ INI.WriteString(sIniSection, 'LastFolder_Read_Dest', edReadDirDest.Directory);
+ INI.WriteString(sIniSection, 'LastFolder_Write_Source',ExtractFilePath(edWriteFilename.Text));
+ INI.WriteString(sIniSection, 'LastFolder_Convert_Source',ExtractFilePath(edConvFileSource.Text));
+ INI.WriteString(sIniSection, 'LastFolder_Convert_Dest',edConvDirDest.Directory);
+ INI.WriteBool(sIniSection, 'cbSetGlobalActionsTime', cbSetGlobalActionsTime.Checked);
+ INI.WriteBool(sIniSection, 'cbSetGlobalActionsShellWindow', false);
+ INI.WriteBool(sIniSection, 'cbSetGlobalActionsBacktrace', cbSetGlobalActionsBacktrace.Checked);
+ FreeAndNil(INI);
 end;
 
 procedure TForm1.FormResize(Sender: TObject);
