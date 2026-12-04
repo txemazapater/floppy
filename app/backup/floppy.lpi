@@ -18,10 +18,12 @@
     </General>
     <VersionInfo>
       <UseVersionInfo Value="True"/>
-      <MajorVersionNr Value="5"/>
-      <MinorVersionNr Value="2"/>
-      <RevisionNr Value="9"/>
-      <StringTable Comments="Freeware" CompanyName="FrankieTheFluff" FileDescription="FluxMyFluffyFloppy - A GUI for Greaseweazle" InternalName="FluxMyFluffyFloppy" LegalCopyright="(c) 2021-2026 FrankieTheFluff" OriginalFilename="fluxmyfluffyfloppy.exe" ProductName="FluxMyFluffyFloppy" ProductVersion="5"/>
+      <AutoIncrementBuild Value="True"/>
+      <MajorVersionNr Value="1"/>
+      <MinorVersionNr Value="1"/>
+      <RevisionNr Value="3"/>
+      <BuildNr Value="1"/>
+      <StringTable Comments="Freeware" CompanyName="TZDev" FileDescription="floppy - A GUI for Greaseweazle and more stuff" InternalName="floppy" LegalCopyright="(c) 2026-2027 TZDev" OriginalFilename="floppy.exe" ProductName="floppy" ProductVersion="1"/>
     </VersionInfo>
     <BuildModes>
       <Item Name="Default" Default="True"/>

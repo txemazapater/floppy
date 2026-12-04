@@ -24,7 +24,7 @@ interface
 uses
   Classes, SysUtils, DB, Forms, Controls, Graphics, Dialogs,
   ComCtrls, DBGrids, StdCtrls, DBCtrls, Menus, EditBtn, Spin, ExtCtrls,
-  IniFiles, Process, Registry, Fileutil, LazFileUtils, LCLIntf;
+  IniFiles, Process, Registry, Fileutil, LazFileUtils, LCLIntf, Buttons;
 type
 
   { TForm1 }

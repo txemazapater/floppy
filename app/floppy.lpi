@@ -22,6 +22,7 @@
       <MajorVersionNr Value="1"/>
       <MinorVersionNr Value="1"/>
       <RevisionNr Value="3"/>
+      <BuildNr Value="1"/>
       <StringTable Comments="Freeware" CompanyName="TZDev" FileDescription="floppy - A GUI for Greaseweazle and more stuff" InternalName="floppy" LegalCopyright="(c) 2026-2027 TZDev" OriginalFilename="floppy.exe" ProductName="floppy" ProductVersion="1"/>
     </VersionInfo>
     <BuildModes>
